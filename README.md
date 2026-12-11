@@ -38,9 +38,9 @@ One shared codebase (`index.html`) is wrapped by **Capacitor 8** for Android and
 - Vanilla **HTML + CSS + JavaScript** (no frameworks, no build step).
 - **IndexedDB** for storage (localStorage fallback), with schema versioning.
 - **Capacitor 8** for the Android (APK) and iOS wrappers.
-- **Google Gemini** (`gemini-2.5-flash`, free tier) for card/benefit AI, via Google Search grounding. Falls back to `gemini-2.5-flash-lite` on overload; retries with backoff. Thinking disabled for faster, fuller responses.
+- **NVIDIA models via a Cloudflare Worker relay** for card/benefit AI (no web search; verify details on the issuer's page). The relay holds the key; the page holds none.
 
-> **API keys:** manage in **More → Gemini API keys**. You can add **multiple** keys; if one is rate-limited or rejected, the app automatically falls back to the next, then to a built-in demo key. Keys are stored on-device only. Free-tier limits apply (a busy key can show "quota exhausted"; adding another key avoids interruptions). Don't publish the app file/APK with a key embedded; restrict keys to the Generative Language API and rotate if exposed.
+> **API keys:** none needed in the app. (The Android build in ../cardperks-apk still uses the older Gemini setup.)
 
 ---
 
@@ -85,7 +85,7 @@ Install on a connected Android phone: `adb install -r CardPerks.apk`.
 
 ## Privacy
 
-Never stores full card numbers, CVV, bank credentials, or logins. Last-4 / nickname are optional. All data is local; the only network calls are to the Gemini API for AI lookups (and they send only public card/benefit names, not personal data).
+Never stores full card numbers, CVV, bank credentials, or logins. Last-4 / nickname are optional. All data is local; the only network calls are to the AI relay for AI lookups (and they send only public card/benefit names, not personal data).
 
 ---
 
