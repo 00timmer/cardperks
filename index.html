@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>CardPerks</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --bg:#0f172a; --bg2:#1e293b; --card:#1e293b; --card2:#273449;
+    --text:#f1f5f9; --muted:#94a3b8; --line:#334155;
+    --green:#22c55e; --blue:#3b82f6; --amber:#f59e0b; --red:#ef4444; --accent:#6366f1; --purple:#8b5cf6;
+  }
+  html,body{ background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  body{ padding-bottom:calc(70px + env(safe-area-inset-bottom)); min-height:100vh; }
+  .hidden{ display:none !important; }
+
+  header{ padding:calc(14px + env(safe-area-inset-top)) 16px 10px; position:sticky; top:0; background:linear-gradient(180deg,var(--bg) 75%,transparent); z-index:20; }
+  header h1{ font-size:21px; font-weight:800; letter-spacing:-.5px; }
+  header .sub{ color:var(--muted); font-size:12px; margin-top:2px; }
+  main{ padding:0 16px 24px; }
+
+  .banner{ background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.4); color:var(--amber); border-radius:12px; padding:11px 13px; font-size:13px; font-weight:600; margin-bottom:14px; display:flex; gap:8px; align-items:center; }
+
+  .summary{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .stat{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px; }
+  .stat .label{ font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+  .stat .val{ font-size:21px; font-weight:800; margin-top:3px; }
+  .green{ color:var(--green);} .blue{ color:var(--blue);} .amber{ color:var(--amber);} .red{ color:var(--red);} .purple{color:var(--purple);}
+  .stat .foot{ font-size:10px; color:var(--muted); margin-top:2px; }
+
+  .chips{ display:flex; gap:7px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ flex:0 0 auto; padding:7px 13px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--muted); font-size:13px; font-weight:600; }
+  .chip.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .benefit{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 13px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  .b-dot{ width:11px; height:11px; border-radius:50%; flex:0 0 auto; }
+  .b-main{ flex:1; min-width:0; }
+  .b-name{ font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .b-meta{ font-size:11.5px; color:var(--muted); margin-top:3px; display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+  .b-desc{ font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .tag{ font-size:10px; padding:2px 7px; border-radius:6px; background:var(--card2); font-weight:700; }
+  .tag.exp{ background:rgba(245,158,11,.18); color:var(--amber); }
+  .pill{ font-size:9px; padding:2px 6px; border-radius:5px; font-weight:800; text-transform:uppercase; letter-spacing:.3px; }
+  .b-val{ text-align:right; flex:0 0 auto; }
+  .b-val .num{ font-size:15px; font-weight:800; }
+  .b-val .cyc{ font-size:9.5px; color:var(--muted); text-transform:uppercase; }
+
+  .ccard{ border-radius:16px; padding:15px; margin-bottom:13px; color:#fff; }
+  .ccard .ch{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .ccard .cname{ font-size:16px; font-weight:800; }
+  .ccard .ciss{ font-size:11.5px; opacity:.85; }
+  .ccard .cfee{ font-size:11px; opacity:.92; text-align:right; }
+  .ccard .bar{ height:7px; border-radius:999px; background:rgba(255,255,255,.25); margin:11px 0 6px; overflow:hidden; }
+  .ccard .bar>i{ display:block; height:100%; background:#fff; border-radius:999px; }
+  .ccard .verdict{ font-size:12.5px; font-weight:700; display:flex; justify-content:space-between; }
+  .ccard .acts{ display:flex; gap:7px; margin-top:11px; }
+  .ccard .acts button{ flex:1; background:rgba(255,255,255,.18); color:#fff; border:none; padding:8px; border-radius:9px; font-size:12.5px; font-weight:700; }
+
+  .btn{ width:100%; padding:13px; border:none; border-radius:13px; background:var(--accent); color:#fff; font-size:15px; font-weight:700; }
+  .btn.sec{ background:var(--card); border:1px solid var(--line); color:var(--text); }
+  .btn.danger{ background:transparent; color:var(--red); border:1px solid rgba(239,68,68,.4); }
+  .btn.sm{ padding:9px; font-size:13px; border-radius:10px; width:auto; }
+  .btn-row{ display:flex; gap:9px; }
+
+  .empty{ text-align:center; color:var(--muted); padding:46px 20px; }
+  .empty .ico{ font-size:42px; margin-bottom:10px; }
+  .sect{ font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:18px 0 10px; }
+  .cg-head{ display:flex; justify-content:space-between; align-items:center; padding:10px 12px; margin:16px 0 9px; background:var(--card2); border-radius:11px; font-size:14px; font-weight:800; border-left:4px solid var(--accent); }
+  .cg-head .amt{ font-size:12px; font-weight:700; color:var(--green); }
+  .cg-head .amt.zero{ color:var(--muted); }
+  .cg-head.open{ background:var(--card); margin-bottom:9px; }
+  .cg-head .chev{ display:inline-block; width:16px; color:var(--muted); font-size:12px; }
+  .cg-head .cnt{ font-size:10px; color:var(--muted); font-weight:600; margin-left:8px; }
+  .row-link{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:600; }
+
+  nav{ position:fixed; bottom:0; left:0; right:0; height:calc(62px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); background:var(--bg2); border-top:1px solid var(--line); display:flex; z-index:30; }
+  nav button{ flex:1; background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:10.5px; font-weight:600; }
+  nav button.active{ color:var(--accent); }
+  nav .ni{ font-size:20px; }
+
+  .modal{ position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:50; display:flex; align-items:flex-end; }
+  .sheet{ background:var(--bg2); width:100%; max-height:93vh; border-radius:20px 20px 0 0; overflow-y:auto; padding:16px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet h2{ font-size:18px; font-weight:800; margin-bottom:4px; }
+  .sheet .h-sub{ font-size:12px; color:var(--muted); margin-bottom:14px; }
+  label{ display:block; font-size:12px; color:var(--muted); margin:12px 0 5px; font-weight:600; }
+  input,select,textarea{ width:100%; padding:12px; border-radius:11px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:16px; font-family:inherit; }
+  textarea{ min-height:60px; resize:vertical; }
+  input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--accent); }
+  .frow{ display:flex; gap:10px; } .frow>div{ flex:1; }
+  .color-row{ display:flex; gap:9px; margin-top:5px; flex-wrap:wrap; }
+  .cdot{ width:32px; height:32px; border-radius:50%; border:3px solid transparent; }
+  .cdot.sel{ border-color:#fff; }
+  .tmpl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tmpl{ padding:11px; border-radius:11px; border:1px solid var(--line); background:var(--card); font-size:13px; font-weight:600; text-align:left; }
+  .ev{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line); font-size:13px; gap:8px; }
+  .ev:first-child{ border-top:none; }
+  .toggle-row{ display:flex; gap:8px; margin-top:5px; }
+  .toggle-row button{ flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:13px; font-weight:700; }
+  .toggle-row button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .note{ font-size:11px; color:var(--muted); margin-top:6px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<header><h1 id="hTitle">Dashboard</h1><div class="sub" id="hSub">Your card benefits at a glance</div></header>
+
+<main>
+  <div id="view-dash"></div>
+  <div id="view-next" class="hidden"></div>
+  <div id="view-cards" class="hidden"></div>
+  <div id="view-more" class="hidden"></div>
+</main>
+
+<nav>
+  <button data-nav="dash" class="active"><span class="ni">📊</span>Dashboard</button>
+  <button data-nav="next"><span class="ni">⚡</span>Use Next</button>
+  <button data-nav="cards"><span class="ni">💳</span>Cards</button>
+  <button data-nav="more"><span class="ni">⚙️</span>More</button>
+</nav>
+
+<div id="modalRoot"></div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+
+<script>
+/* =================== STORAGE (IndexedDB + localStorage fallback) =================== */
+const DB='cardperks', STORE='kv', KEY='state', SCHEMA=1;
+function openDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(DB,1);
+  r.onupgradeneeded=e=>{ const d=e.target.result; if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE); };
+  r.onsuccess=e=>res(e.target.result); r.onerror=()=>rej(r.error); }); }
+async function dbGet(){ try{ const d=await openDB(); return await new Promise(res=>{ const rq=d.transaction(STORE,'readonly').objectStore(STORE).get(KEY); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>res(null); }); }
+  catch(e){ const s=localStorage.getItem(DB); return s?JSON.parse(s):null; } }
+async function dbPut(v){ try{ const d=await openDB(); d.transaction(STORE,'readwrite').objectStore(STORE).put(v,KEY); }catch(e){ localStorage.setItem(DB, JSON.stringify(v)); } }
+
+let state = { schema:SCHEMA, cards:[], settings:{expiringDays:14} };
+function save(){ dbPut(state); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* =================== CONSTANTS =================== */
+const COLORS=['#6366f1','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#475569'];
+const STATUS_META={
+  locked:{label:'Locked',color:'#64748b'}, expired:{label:'Expired',color:'#ef4444'},
+  used:{label:'Used',color:'#22c55e'}, pending:{label:'Pending',color:'#8b5cf6'},
+  partial:{label:'Partial',color:'#3b82f6'}, available:{label:'Available',color:'#f59e0b'},
+};
+const STATUS_ORDER=['locked','expired','used','pending','partial','available'];
+function cycleLabel(p){
+  if(p.mode==='calendar') return ({month:'MO',quarter:'QTR',half:'6MO',year:'YR'})[p.unit];
+  if(p.mode==='anniversary') return p.intervalMonths>=48?'4YR':p.intervalMonths>=24?(p.intervalMonths/12)+'YR':'YR*';
+  if(p.mode==='onetime') return '1X'; if(p.mode==='custom') return 'CUSTOM';
+}
+
+/* =================== DATE / PERIOD ENGINE =================== */
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseD(s){ if(!s) return null; const a=s.split('-').map(Number); return new Date(a[0],a[1]-1,a[2]); }
+function todayD(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function addMonths(d,n){ return new Date(d.getFullYear(), d.getMonth()+n, d.getDate()); }
+function fmtDate(d){ return d? d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''; }
+
+function calPeriod(unit,now){ const y=now.getFullYear(),m=now.getMonth();
+  if(unit==='month')   return {start:new Date(y,m,1), end:new Date(y,m+1,0)};
+  if(unit==='quarter'){ const q=Math.floor(m/3); return {start:new Date(y,q*3,1), end:new Date(y,q*3+3,0)}; }
+  if(unit==='half'){ const h=m<6?0:1; return {start:new Date(y,h*6,1), end:new Date(y,h*6+6,0)}; }
+  return {start:new Date(y,0,1), end:new Date(y,11,31)}; // year
+}
+function annivPeriod(openStr,interval,now){
+  let anchor = openStr? parseD(openStr) : new Date(now.getFullYear(),0,1);
+  let start=new Date(anchor);
+  if(start>now){ return {start, end:new Date(addMonths(start,interval).getTime()-86400000)}; }
+  let next=addMonths(start,interval); let guard=0;
+  while(next<=now && guard++<400){ start=next; next=addMonths(start,interval); }
+  return {start, end:new Date(next.getTime()-86400000)};
+}
+// Returns {start,end,key,active}
+function currentPeriod(b,c,now){
+  const eS=parseD(b.period.effectiveStart), eE=parseD(b.period.effectiveEnd);
+  let p;
+  if(b.period.mode==='calendar') p=calPeriod(b.period.unit,now);
+  else if(b.period.mode==='anniversary') p=annivPeriod(c.openDate, b.period.intervalMonths||12, now);
+  else if(b.period.mode==='custom') p={start:parseD(b.period.start), end:parseD(b.period.end)};
+  else p={start:eS||parseD(c.openDate)||new Date(now.getFullYear(),0,1), end:parseD(b.period.end)}; // onetime
+  if(!p.start){ p=calPeriod('year',now); } // safety: never a null period
+  if(!p.end){ p.end=new Date(now.getFullYear(),11,31); }
+  if(eE && p.end>eE) p.end=eE;
+  let active=true;
+  if(eS && now<eS) active=false;
+  if(eE && now>eE) active=false;
+  if((b.period.mode==='custom'||b.period.mode==='onetime') && p.end && now>p.end) active=false;
+  return {start:p.start, end:p.end, key:b.period.mode+':'+ymd(p.start), active};
+}
+function daysLeft(end){ if(!end) return null; return Math.ceil((end-todayD())/86400000); }
+
+/* rollover on open: archive ended periods, backfill */
+function refreshCycles(){
+  const now=todayD(); let changed=false;
+  state.cards.forEach(c=>(c.benefits||[]).forEach(b=>{
+    if(c.status==='archived') return;
+    const p=currentPeriod(b,c,now);
+    if(!b.currentPeriodKey){ b.currentPeriodKey=p.key; changed=true; return; }
+    if(b.currentPeriodKey!==p.key){
+      const per=b.valueType==='count'?(b.allowedQuantity||0):(b.value||0);
+      const credited=sumEvents(b,b.currentPeriodKey,'credited');
+      (b.history=b.history||[]).push({periodKey:b.currentPeriodKey, value:per, credited, remaining:Math.max(0,per-credited), dollar:dollarVal(b,Math.max(0,per-credited))});
+      b.currentPeriodKey=p.key; changed=true;
+    }
+  }));
+  if(changed) save();
+}
+
+/* =================== EVENT SUMS / DERIVED =================== */
+function sumEvents(b,key,status){
+  return (b.events||[]).filter(e=>e.periodKey===key && e.status===status)
+    .reduce((s,e)=> s+(b.valueType==='count'?(e.qty||0):(e.amount||0)),0);
+}
+function dollarVal(b,units){ return b.valueType==='count'? (b.estimatedDollarValue||0)*units : units; }
+
+function benefitView(b,c,now){
+  const p=currentPeriod(b,c,now);
+  const per=b.valueType==='count'?(b.allowedQuantity||0):(b.value||0);
+  const credited=sumEvents(b,p.key,'credited');
+  const pending=sumEvents(b,p.key,'pending');
+  const remaining=Math.max(0, per-credited-pending);
+  let status;
+  if(b.conditional && !b.unlocked) status='locked';
+  else if(!p.active) status = credited>0?'used':'expired';
+  else if(per>0 && credited>=per) status='used';
+  else if(credited>0) status='partial';
+  else if(pending>0) status='pending';
+  else status='available';
+  const dl=p.active?daysLeft(p.end):-1;
+  const expiring=(status==='available'||status==='partial') && dl!==null && dl>=0 && dl<=(state.settings.expiringDays||14);
+  return {p,per,credited,pending,remaining,status,dl,expiring,
+    dRemaining:dollarVal(b,remaining), dPer:dollarVal(b,per), dCredited:dollarVal(b,credited)};
+}
+
+/* =================== DASHBOARD CALCS =================== */
+const YEAR=new Date().getFullYear();
+function currentFee(c){ const fe=(c.feeEvents||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0]; return fe?fe.feeCharged:(c.statedFee||0); }
+function currentRetention(c){ const fe=(c.feeEvents||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0]; return fe?(fe.retentionCredit||0):0; }
+function capturedYTD(){ let t=0; state.cards.forEach(c=>(c.benefits||[]).forEach(b=>{
+  (b.events||[]).forEach(e=>{ if(e.status==='credited'){ const d=parseD(e.date); if(d&&d.getFullYear()===YEAR) t+=dollarVal(b, b.valueType==='count'?(e.qty||0):(e.amount||0)); } });
+}));return t; }
+function dashTotals(){
+  const now=todayD(); let fees=0,retention=0,avail=0,expired=0;
+  state.cards.forEach(c=>{ if(c.status==='archived')return; fees+=currentFee(c); retention+=currentRetention(c);
+    (c.benefits||[]).forEach(b=>{ const v=benefitView(b,c,now);
+      if(v.status!=='locked'&&v.p.active) avail+=v.dRemaining;
+      if(v.status==='expired') expired+=v.dRemaining;
+    });
+    (c.benefits||[]).forEach(b=>(b.history||[]).forEach(h=>{ expired+=h.dollar||0; }));
+  });
+  const captured=capturedYTD();
+  return {fees,retention,avail,expired,captured,net:captured-(fees-retention)};
+}
+function annualMult(p){
+  if(p.mode==='calendar') return ({month:12,quarter:4,half:2,year:1})[p.unit]||1;
+  if(p.mode==='anniversary') return 12/(p.intervalMonths||12);
+  return 1; // onetime / custom
+}
+function cardROI(c){ // cardmember-year window
+  const now=todayD(); const ap=c.openDate? annivPeriod(c.openDate,12,now):calPeriod('year',now);
+  let captured=0,potential=0;
+  (c.benefits||[]).forEach(b=>{
+    potential += dollarVal(b, (b.valueType==='count'?(b.allowedQuantity||0):(b.value||0)))*annualMult(b.period);
+    (b.events||[]).forEach(e=>{ if(e.status==='credited'){ const d=parseD(e.date); if(d&&d>=ap.start&&d<=ap.end) captured+=dollarVal(b, b.valueType==='count'?(e.qty||0):(e.amount||0)); } });
+  });
+  return {captured, potential, fee:currentFee(c), net:captured-(currentFee(c)-currentRetention(c)), ap};
+}
+
+/* =================== RENDER =================== */
+let nav='dash', filter='available', expandedCard=null;
+function money(n){ return '$'+(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2}); }
+function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function openExternal(url){ try{ window.open(url,'_system'); }catch(e){ try{ window.open(url,'_blank'); }catch(e2){} } }
+// Returns true=reachable, false=dead(4xx/5xx/error), null=can't verify (web/CORS)
+async function urlOk(url){ if(!url) return false;
+  try{ const cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
+    if(!cap) return null; // browser: CORS prevents checking — open as-is
+    const r=await cap.request({url,method:'GET',connectTimeout:8000,readTimeout:8000});
+    return (r.status>0 && r.status<400) || r.status===405;
+  }catch(e){ return false; }
+}
+// In-app details panel: shows the current benefit details fetched live, with open-page / search buttons (opened on direct tap = no popup blocker)
+function benefitDetailModal(cardId,benefitId){
+  const c=state.cards.find(x=>x.id===cardId), b=c&&c.benefits.find(x=>x.id===benefitId); if(!b) return;
+  modalCtx={cardId,benefitId,url:'', searchUrl:'https://www.google.com/search?q='+encodeURIComponent((c.name||'')+' '+b.name+' credit benefit')};
+  sheet(`<h2>${esc(b.name)}</h2><div class="h-sub">${esc(c.nickname||c.name)} — current details from the web</div>
+    <div id="bd-body" class="note" style="font-size:13px;line-height:1.65;min-height:60px">🔎 Looking up details…</div>
+    <div style="height:14px"></div>
+    <button class="btn sec" data-act="open-detail-search">Search the web for this benefit ↗</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Close</button>`);
+  loadBenefitDetail();
+}
+async function loadBenefitDetail(){
+  const {cardId,benefitId}=modalCtx; const c=state.cards.find(x=>x.id===cardId), b=c&&c.benefits.find(x=>x.id===benefitId); if(!b) return;
+  try{
+    const prompt='For the credit card "'+(c.name||'')+'", explain its benefit "'+b.name+'". Give 4-6 short bullet lines (start each with "- ") covering: exact value and how often it resets; how to redeem/use it; any enrollment or booking-portal required; expiration; and one practical tip. Be current and accurate.';
+    const j=await geminiRaw({tools:[{google_search:{}}],contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:1200,thinkingConfig:{thinkingBudget:0}}});
+    const text=gemText(j).trim();
+    const body=document.getElementById('bd-body');
+    if(body) body.innerHTML = text? esc(text).replace(/\n/g,'<br>') : 'No details found — try the web search below.';
+  }catch(e){ const body=document.getElementById('bd-body'); if(body) body.innerHTML='Could not load details ('+esc(e.message||'')+'). Use the Google search below.'; }
+}
+function shade(hex,p){ const n=parseInt(hex.slice(1),16); let r=Math.max(0,Math.min(255,(n>>16)+p)),g=Math.max(0,Math.min(255,((n>>8)&255)+p)),b=Math.max(0,Math.min(255,(n&255)+p)); return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0'); }
+
+function render(){ refreshCycles();
+  if(nav==='dash') renderDash();
+  if(nav==='next') renderNext();
+  if(nav==='cards') renderCards();
+  if(nav==='more') renderMore();
+}
+
+function renderDash(){
+  const el=document.getElementById('view-dash');
+  if(!state.cards.length){ el.innerHTML=emptyCards(); return; }
+  const t=dashTotals(); const now=todayD();
+  let expCount=0; state.cards.forEach(c=>(c.benefits||[]).forEach(b=>{ if(benefitView(b,c,now).expiring) expCount++; }));
+  const banner=expCount?`<div class="banner">⚠️ ${expCount} benefit${expCount>1?'s':''} expiring within ${state.settings.expiringDays} days — tap "Use Next".</div>`:'';
+  // accordion: list cards; show a card's benefits only when expanded
+  const active=state.cards.filter(c=>c.status!=='archived');
+  if(expandedCard && !active.some(c=>c.id===expandedCard)) expandedCard=null;
+  let listHtml='';
+  active.forEach(c=>{
+    const open=expandedCard===c.id;
+    const avail=(c.benefits||[]).reduce((s,b)=>{ const v=benefitView(b,c,now); return s+((v.status!=='locked'&&v.p.active)?v.dRemaining:0); },0);
+    const availCount=(c.benefits||[]).filter(b=>{ const v=benefitView(b,c,now); return v.status==='available'||v.status==='partial'; }).length;
+    listHtml += `<div class="cg-head${open?' open':''}" style="border-left-color:${c.color}" data-act="dash-toggle" data-c="${c.id}">
+      <span><span class="chev">${open?'▾':'▸'}</span>${esc(c.nickname||c.name)}<span class="cnt">${availCount} avail</span></span>
+      <span class="amt ${avail?'':'zero'}">${money(avail)} left</span></div>`;
+    if(open){
+      let rows=(c.benefits||[]).map(b=>({b,c,v:benefitView(b,c,now)}))
+        .filter(({v})=>{ if(filter==='all')return true; if(filter==='expiring')return v.expiring; return v.status===filter; })
+        .sort((x,y)=> STATUS_ORDER.indexOf(x.v.status)-STATUS_ORDER.indexOf(y.v.status) || ((x.v.dl??9999)-(y.v.dl??9999)));
+      listHtml += rows.length? rows.map(r=>benefitRow(r,false)).join('')
+        : `<div class="note" style="padding:2px 4px 12px">No benefits in the "${filter}" filter for this card.</div>`;
+    }
+  });
+  const counts={available:0,expiring:0,pending:0,used:0,all:0};
+  state.cards.forEach(c=>(c.benefits||[]).forEach(b=>{ const v=benefitView(b,c,now); counts.all++; if(v.expiring)counts.expiring++; if(counts[v.status]!==undefined)counts[v.status]++; }));
+  const chipDefs=[['available','Available'],['expiring','Expiring'],['pending','Pending'],['used','Used'],['all','All']];
+  el.innerHTML = banner + `
+    <div class="summary">
+      <div class="stat"><div class="label">Annual fees</div><div class="val red">${money(t.fees)}</div><div class="foot">${state.cards.filter(c=>c.status!=='archived').length} active card(s)</div></div>
+      <div class="stat"><div class="label">Captured YTD</div><div class="val green">${money(t.captured)}</div><div class="foot">credited only</div></div>
+      <div class="stat"><div class="label">Available now</div><div class="val amber">${money(t.avail)}</div><div class="foot">unused this period</div></div>
+      <div class="stat"><div class="label">Net vs fees</div><div class="val ${t.net>=0?'green':'amber'}">${t.net>=0?'+':''}${money(t.net)}</div><div class="foot">${t.net>=0?'ahead 🎉':'to break even'}</div></div>
+    </div>
+    <div class="chips">${chipDefs.map(([k,l])=>`<div class="chip ${filter===k?'active':''}" data-act="filter" data-k="${k}">${l}${counts[k]?' · '+counts[k]:''}</div>`).join('')}</div>
+    <div>${listHtml||'<div class="empty"><div class="ico">✨</div>Nothing in this filter.</div>'}</div>`;
+}
+
+function benefitRow({b,c,v}, showCard=true){
+  const sm=STATUS_META[v.status];
+  const expTag=v.expiring?`<span class="tag exp">${v.dl<=0?'ends today':v.dl+'d left'}</span>`:'';
+  const flags=[b.enrollRequired&&!b.enrolled?'<span class="pill" style="background:rgba(139,92,246,.2);color:#a78bfa">enroll</span>':'',
+    b.portalRequired?'<span class="pill" style="background:#27344966;color:#94a3b8">portal</span>':''].join('');
+  const cardTag = showCard?`<span class="tag" style="background:${c.color}33;color:${c.color}">${esc(c.nickname||c.name)}</span>`:'';
+  const remain = (v.status==='partial'||v.status==='available')&&v.dRemaining? ` · ${money(v.dRemaining)} left`:'';
+  return `<div class="benefit" data-act="benefit" data-c="${c.id}" data-b="${b.id}">
+    <div class="b-dot" style="background:${sm.color}"></div>
+    <div class="b-main">
+      <div class="b-name">${esc(b.name)}</div>
+      <div class="b-meta">${cardTag}<span class="pill" style="background:${sm.color}22;color:${sm.color}">${sm.label}</span>${expTag}${flags}<span>${remain}</span></div>
+      ${b.description?`<div class="b-desc">${esc(b.description)}</div>`:''}
+    </div>
+    <div class="b-val"><div class="num">${money(v.dPer)}</div><div class="cyc">${cycleLabel(b.period)}</div></div>
+  </div>`;
+}
+
+function renderNext(){
+  const el=document.getElementById('view-next'); const now=todayD();
+  let rows=[]; state.cards.forEach(c=>{ if(c.status==='archived')return; (c.benefits||[]).forEach(b=>{ const v=benefitView(b,c,now);
+    if(v.status==='available'||v.status==='partial') rows.push({b,c,v}); }); });
+  const friction=b=>(b.enrollRequired&&!b.enrolled?1:0)+(b.portalRequired?1:0)+(b.minSpend?1:0);
+  rows.sort((x,y)=> (x.v.dl??9999)-(y.v.dl??9999) || y.v.dRemaining-x.v.dRemaining || friction(x.b)-friction(y.b));
+  el.innerHTML = !state.cards.length? emptyCards() : (rows.length? rows.map(({b,c,v})=>{
+    const friLabel=[b.enrollRequired&&!b.enrolled?'enroll first':'',b.portalRequired?'via portal':'',b.minSpend?'min '+money(b.minSpend):''].filter(Boolean).join(' · ');
+    return `<div class="benefit" data-act="usage" data-c="${c.id}" data-b="${b.id}">
+      <div class="b-dot" style="background:${v.dl>=0&&v.dl<=14?'#f59e0b':'#3b82f6'}"></div>
+      <div class="b-main"><div class="b-name">${esc(b.name)}</div>
+        <div class="b-meta"><span class="tag" style="background:${c.color}33;color:${c.color}">${esc(c.nickname||c.name)}</span>
+          <span>${v.dl>=0?v.dl+'d left':'open'}</span>${friLabel?`<span>· ${friLabel}</span>`:''}</div></div>
+      <div class="b-val"><div class="num">${money(v.dRemaining)}</div><div class="cyc">left</div></div></div>`;
+  }).join('') : '<div class="empty"><div class="ico">🎉</div>All caught up! Nothing to use right now.</div>');
+}
+
+function renderCards(){
+  const el=document.getElementById('view-cards'); const active=state.cards.filter(c=>c.status!=='archived'), archived=state.cards.filter(c=>c.status==='archived');
+  if(!state.cards.length){ el.innerHTML=emptyCards()+`<button class="btn" data-act="add-card" style="margin-top:6px">+ Add a card</button>`; return; }
+  el.innerHTML = active.map(cardBlock).join('') +
+    `<button class="btn" data-act="add-by-name" style="margin-top:6px">✨ Add your cards (AI search)</button>
+     <div class="btn-row" style="margin-top:9px"><button class="btn sec" data-act="add-card">+ Blank</button><button class="btn sec" data-act="templates">Templates</button></div>` +
+    (archived.length?`<div class="sect">Archived</div>`+archived.map(cardBlock).join(''):'');
+}
+function cardBlock(c){
+  const roi=cardROI(c); const pct=roi.potential?Math.min(100,Math.round(roi.captured/Math.max(roi.potential,roi.fee)*100)):0;
+  const dim=c.status==='archived'?'opacity:.55;':'';
+  return `<div class="ccard" style="background:linear-gradient(135deg,${c.color},${shade(c.color,-28)});${dim}" data-act="card-detail" data-c="${c.id}">
+    <div class="ch"><div><div class="cname">${esc(c.name)}${c.last4?` ····${esc(c.last4)}`:''}</div><div class="ciss">${esc(c.issuer||'')}${c.status==='archived'?' · archived':''}</div></div>
+      <div class="cfee">Annual fee<br><b>${money(roi.fee)}</b></div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="verdict"><span>${money(roi.captured)} captured</span><span>${roi.net>=0?'+'+money(roi.net)+' ahead':money(-roi.net)+' to go'}</span></div>
+    <div class="acts"><button data-act="add-benefit" data-c="${c.id}">+ Benefit</button><button data-act="edit-card" data-c="${c.id}">Edit</button><button data-act="fees" data-c="${c.id}">Fees</button></div>
+  </div>`;
+}
+
+function renderMore(){
+  document.getElementById('view-more').innerHTML=`
+    <div class="sect">Data</div>
+    <div class="row-link" data-act="export">Backup (export JSON) <span>⬇️</span></div>
+    <div class="row-link" data-act="import">Restore (import JSON) <span>⬆️</span></div>
+    <div class="sect">AI scan</div>
+    
+    <div class="note">AI runs on NVIDIA models through the app&#39;s own relay — no key needed. The AI can&#39;t browse the web, so check card details against the issuer&#39;s page. Pasting the issuer&#39;s benefits text into &quot;Scan / update benefits&quot; gives the most accurate result.</div>
+    <div class="sect">Settings</div>
+    <div class="row-link" data-act="set-expiring">"Expiring soon" window <span>${state.settings.expiringDays} days ›</span></div>
+    <div class="sect">About</div>
+    <div class="note">CardPerks — Credit & Certificate Tracker. All data stays on your device (IndexedDB). No bank login, no accounts. Never store full card numbers, CVV, or credentials.<br><br>Spec v3.2 · MVP</div>`;
+}
+function emptyCards(){ return `<div class="empty"><div class="ico">💳</div><div>No cards yet.</div><div style="margin-top:6px;font-size:13px">Search an issuer (e.g. "American Express"), pick your cards, and AI builds them with benefits.</div><div style="margin-top:16px"><button class="btn" data-act="add-by-name">✨ Add your cards</button></div></div>`; }
+
+/* =================== MODALS =================== */
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; modalCtx=null; }
+let modalCtx=null;
+function sheet(html){ document.getElementById('modalRoot').innerHTML=`<div class="modal" data-act="backdrop"><div class="sheet" data-stop>${html}</div></div>`; }
+
+function cardModal(card){
+  const isNew=!card; modalCtx=card?JSON.parse(JSON.stringify(card)):{id:uid(),name:'',nickname:'',issuer:'',color:COLORS[0],openDate:'',renewalDate:'',last4:'',statedFee:0,status:'active',feeEvents:[],benefits:[]};
+  const c=modalCtx;
+  sheet(`<h2>${isNew?'Add card':'Edit card'}</h2><div class="h-sub">Just the card name — benefits are added with AI. Never enter full card numbers or CVV.</div>
+    <label>Card name</label><input id="f-name" value="${esc(c.name)}" placeholder="e.g. Chase Sapphire Reserve">
+    <div class="frow"><div><label>Open date (for anniversary credits)</label><input id="f-open" type="date" value="${c.openDate||''}"></div>
+      <div><label>Renewal date</label><input id="f-renew" type="date" value="${c.renewalDate||''}"></div></div>
+    <label>Color</label><div class="color-row">${COLORS.map(col=>`<div class="cdot ${col===c.color?'sel':''}" data-act="pick-color" data-k="${col}" style="background:${col}"></div>`).join('')}</div>
+    <div style="height:16px"></div><button class="btn" data-act="save-card">${isNew?'Add card':'Save'}</button>
+    ${!isNew?`<div style="height:9px"></div><button class="btn sec" data-act="archive-card" data-c="${c.id}">${c.status==='archived'?'Unarchive':'Archive'} card</button>
+      <div style="height:9px"></div><button class="btn danger" data-act="del-card" data-c="${c.id}">Delete permanently</button>`:''}
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Cancel</button>`);
+}
+
+function benefitModal(cardId,benefit){
+  const isNew=!benefit; const b=benefit?JSON.parse(JSON.stringify(benefit)):{id:uid(),name:'',valueType:'money',value:0,allowedQuantity:1,estimatedDollarValue:0,
+    period:{mode:'calendar',unit:'month',intervalMonths:12,start:'',end:'',effectiveStart:'',effectiveEnd:''},merchant:'',enrollRequired:false,enrolled:false,portalRequired:false,minSpend:0,conditional:false,unlocked:false,notes:'',sourceUrl:'',events:[],history:[]};
+  modalCtx={cardId,b,isNew};
+  drawBenefitModal();
+}
+function drawBenefitModal(){
+  const {b,isNew}=modalCtx; const p=b.period;
+  sheet(`<h2>${isNew?'Add benefit':'Edit benefit'}</h2><div class="h-sub">Edits apply to future periods; history is preserved.</div>
+    <label>Benefit name</label><input id="b-name" value="${esc(b.name)}" placeholder="Lyft credit">
+    <label>Value type</label><div class="toggle-row">
+      <button class="${b.valueType==='money'?'on':''}" data-act="vtype" data-k="money">Money $</button>
+      <button class="${b.valueType==='count'?'on':''}" data-act="vtype" data-k="count">Count / certificate</button></div>
+    ${b.valueType==='money'?`<label>Value per period ($)</label><input id="b-val" type="number" inputmode="decimal" value="${b.value||0}">`
+      :`<div class="frow"><div><label>Allowed quantity</label><input id="b-qty" type="number" inputmode="numeric" value="${b.allowedQuantity||1}"></div>
+        <div><label>Est. $ each</label><input id="b-est" type="number" inputmode="decimal" value="${b.estimatedDollarValue||0}"></div></div>`}
+    <label>Resets / period</label><select id="b-mode" data-act="pmode">
+      <option value="cal-month" ${p.mode==='calendar'&&p.unit==='month'?'selected':''}>Monthly (calendar)</option>
+      <option value="cal-quarter" ${p.mode==='calendar'&&p.unit==='quarter'?'selected':''}>Quarterly (Jan-Mar...)</option>
+      <option value="cal-half" ${p.mode==='calendar'&&p.unit==='half'?'selected':''}>Semiannual (Jan-Jun / Jul-Dec)</option>
+      <option value="cal-year" ${p.mode==='calendar'&&p.unit==='year'?'selected':''}>Annual (calendar year)</option>
+      <option value="anniv-12" ${p.mode==='anniversary'&&(p.intervalMonths||12)==12?'selected':''}>Annual (card anniversary)</option>
+      <option value="anniv-48" ${p.mode==='anniversary'&&p.intervalMonths==48?'selected':''}>Every 4 years (anniversary)</option>
+      <option value="onetime" ${p.mode==='onetime'?'selected':''}>One-time (set end date)</option>
+      <option value="custom" ${p.mode==='custom'?'selected':''}>Custom date range</option></select>
+    ${p.mode==='onetime'?`<label>Ends on</label><input id="b-pend" type="date" value="${p.end||''}">`:''}
+    ${p.mode==='custom'?`<div class="frow"><div><label>Start</label><input id="b-pstart" type="date" value="${p.start||''}"></div><div><label>End</label><input id="b-pend2" type="date" value="${p.end||''}"></div></div>`:''}
+    <div class="frow"><div><label>Effective start (optional)</label><input id="b-effs" type="date" value="${p.effectiveStart||''}"></div>
+      <div><label>Effective end (optional)</label><input id="b-effe" type="date" value="${p.effectiveEnd||''}"></div></div>
+    <label>Requirements</label><div class="toggle-row">
+      <button class="${b.enrollRequired?'on':''}" data-act="flag" data-k="enrollRequired">Enroll</button>
+      <button class="${b.portalRequired?'on':''}" data-act="flag" data-k="portalRequired">Portal</button>
+      <button class="${b.conditional?'on':''}" data-act="flag" data-k="conditional">Conditional</button></div>
+    ${b.conditional?`<div class="toggle-row" style="margin-top:8px"><button class="${b.unlocked?'on':''}" data-act="flag" data-k="unlocked">${b.unlocked?'Unlocked ✓':'Mark unlocked'}</button></div>`:''}
+    <label>Min spend (optional $)</label><input id="b-minspend" type="number" inputmode="decimal" value="${b.minSpend||0}">
+    <label>Description (what this benefit is)</label><textarea id="b-desc" placeholder="e.g. $10/month statement credit for Lyft rides, applied automatically.">${esc(b.description)}</textarea>
+    <label>Merchant / category (optional)</label><input id="b-merch" value="${esc(b.merchant)}" placeholder="Lyft">
+    <label>Notes (optional)</label><textarea id="b-notes" placeholder="Activation required by...">${esc(b.notes)}</textarea>
+    <label>Official source URL (optional)</label><input id="b-url" value="${esc(b.sourceUrl)}" placeholder="https://...">
+    <div style="height:16px"></div><button class="btn" data-act="save-benefit">${isNew?'Add benefit':'Save'}</button>
+    ${!isNew?`<div style="height:9px"></div><button class="btn danger" data-act="del-benefit">Delete benefit</button>`:''}
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Cancel</button>`);
+}
+function pullBenefitForm(){ const {b}=modalCtx;
+  b.name=val('b-name'); if(b.valueType==='money') b.value=numv('b-val'); else { b.allowedQuantity=numv('b-qty'); b.estimatedDollarValue=numv('b-est'); }
+  b.minSpend=numv('b-minspend'); b.merchant=val('b-merch'); b.description=val('b-desc'); b.notes=val('b-notes'); b.sourceUrl=val('b-url');
+  if(b.period.mode==='onetime') b.period.end=val('b-pend');
+  if(b.period.mode==='custom'){ b.period.start=val('b-pstart'); b.period.end=val('b-pend2'); }
+  b.period.effectiveStart=val('b-effs'); b.period.effectiveEnd=val('b-effe');
+}
+function val(id){ const e=document.getElementById(id); return e?e.value.trim():''; }
+function numv(id){ const e=document.getElementById(id); return e?(parseFloat(e.value)||0):0; }
+
+function usageModal(cardId,benefitId){
+  const c=state.cards.find(x=>x.id===cardId), b=c.benefits.find(x=>x.id===benefitId);
+  modalCtx={cardId,benefitId,uStatus:'credited'};
+  const v=benefitView(b,c,todayD());
+  const isCount=b.valueType==='count';
+  sheet(`<h2>Log usage</h2><div class="h-sub">${esc(b.name)} · ${esc(c.nickname||c.name)} · ${money(v.dRemaining)} left this period</div>
+    ${b.enrollRequired&&!b.enrolled?'<div class="banner">⚠️ Enrollment required — enroll before this credit posts.</div>':''}
+    <label>${isCount?'Quantity used':'Amount used ($)'}</label><input id="u-amt" type="number" inputmode="decimal" value="${isCount?1:v.dRemaining||''}">
+    <label>Date</label><input id="u-date" type="date" value="${ymd(todayD())}">
+    <label>Status</label><div class="toggle-row">
+      <button class="on" data-act="ustatus" data-k="credited">Credited</button>
+      <button data-act="ustatus" data-k="pending">Pending</button></div>
+    <div class="note">Pending = used but the statement credit hasn't posted yet. Only Credited counts toward "Captured".</div>
+    <label>Note (optional)</label><input id="u-note" placeholder="">
+    <div style="height:14px"></div><button class="btn" data-act="save-usage">Save</button>
+    <div style="height:9px"></div><button class="btn sec" data-act="usage-history">View history (${(b.events||[]).length})</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Cancel</button>`);
+}
+
+function historyModal(cardId,benefitId){
+  const c=state.cards.find(x=>x.id===cardId), b=c.benefits.find(x=>x.id===benefitId);
+  const isCount=b.valueType==='count';
+  const evs=(b.events||[]).slice().sort((a,b2)=>b2.date.localeCompare(a.date));
+  sheet(`<h2>History — ${esc(b.name)}</h2><div class="h-sub">Corrections use reversal entries; history is preserved.</div>
+    ${evs.length?evs.map(e=>{ const amt=isCount?(e.qty||0)+'×':money(e.amount||0); const sc={credited:'#22c55e',pending:'#8b5cf6',rejected:'#ef4444'}[e.status];
+      return `<div class="ev"><div><b>${amt}</b> <span style="color:${sc};font-weight:700">${e.status}</span><br><span style="color:var(--muted);font-size:11px">${fmtDate(parseD(e.date))}${e.reversalOf?' · reversal':''}${e.note?' · '+esc(e.note):''}</span></div>
+        <div style="display:flex;gap:6px">
+          ${e.status==='pending'?`<button class="btn sm" data-act="ev-credit" data-c="${cardId}" data-b="${benefitId}" data-e="${e.id}">Credit</button>`:''}
+          ${e.status==='credited'?`<button class="btn sm sec" data-act="ev-reverse" data-c="${cardId}" data-b="${benefitId}" data-e="${e.id}">Reverse</button>`:''}
+          <button class="btn sm danger" data-act="ev-del" data-c="${cardId}" data-b="${benefitId}" data-e="${e.id}">✕</button></div></div>`;
+    }).join(''):'<div class="empty">No events yet.</div>'}
+    <div style="height:14px"></div><button class="btn sec" data-act="backdrop">Close</button>`);
+}
+
+function feesModal(cardId){
+  const c=state.cards.find(x=>x.id===cardId); const fes=(c.feeEvents||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  sheet(`<h2>Annual fees — ${esc(c.nickname||c.name)}</h2><div class="h-sub">One entry per cardmember year.</div>
+    ${fes.length?fes.map(f=>`<div class="ev"><div><b>${money(f.feeCharged)}</b>${f.retentionCredit?` · ${money(f.retentionCredit)} retention`:''}<br><span style="color:var(--muted);font-size:11px">${fmtDate(parseD(f.date))} · ${esc(f.renewalDecision||'kept')}</span></div>
+      <button class="btn sm danger" data-act="fee-del" data-c="${cardId}" data-f="${f.id}">✕</button></div>`).join(''):'<div class="note">No fee events yet.</div>'}
+    <div class="sect">Add fee event</div>
+    <div class="frow"><div><label>Date</label><input id="fe-date" type="date" value="${ymd(todayD())}"></div><div><label>Fee charged ($)</label><input id="fe-fee" type="number" inputmode="decimal" value="${c.statedFee||0}"></div></div>
+    <div class="frow"><div><label>Retention credit ($)</label><input id="fe-ret" type="number" inputmode="decimal" value="0"></div>
+      <div><label>Decision</label><select id="fe-dec"><option>kept</option><option>downgraded</option><option>cancelled</option><option>waived</option></select></div></div>
+    <div style="height:12px"></div><button class="btn" data-act="save-fee" data-c="${cardId}">Add fee event</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Close</button>`);
+}
+
+function templatesModal(){ sheet(`<h2>Add from template</h2><div class="h-sub">Verified benefit data; you can edit anything after.</div>
+  <div class="tmpl-grid">${Object.keys(TEMPLATES).map(t=>`<button class="tmpl" data-act="use-template" data-k="${esc(t)}">${esc(t)}<br><span style="color:var(--muted);font-size:11px">${TEMPLATES[t].benefits.length} benefits</span></button>`).join('')}</div>
+  <div style="height:14px"></div><button class="btn sec" data-act="backdrop">Cancel</button>`); }
+
+function cardDetailModal(cardId){
+  const c=state.cards.find(x=>x.id===cardId); const now=todayD(); const roi=cardROI(c);
+  const bens=(c.benefits||[]).map(b=>({b,v:benefitView(b,c,now)})).sort((x,y)=>STATUS_ORDER.indexOf(x.v.status)-STATUS_ORDER.indexOf(y.v.status));
+  sheet(`<h2>${esc(c.name)}</h2><div class="h-sub">${esc(c.issuer||'')} · fee ${money(roi.fee)} · ${roi.net>=0?'+'+money(roi.net)+' ahead this card-year':money(-roi.net)+' to break even'}</div>
+    ${bens.length?bens.map(({b,v})=>{ const sm=STATUS_META[v.status];
+      return `<div class="benefit" data-act="benefit" data-c="${c.id}" data-b="${b.id}"><div class="b-dot" style="background:${sm.color}"></div>
+        <div class="b-main"><div class="b-name">${esc(b.name)}</div><div class="b-meta"><span class="pill" style="background:${sm.color}22;color:${sm.color}">${sm.label}</span>${v.expiring?`<span class="tag exp">${v.dl}d</span>`:''}<span>${money(v.dRemaining)} left</span></div>${b.description?`<div class="b-desc">${esc(b.description)}</div>`:''}</div>
+        <div class="b-val"><div class="num">${money(v.dPer)}</div><div class="cyc">${cycleLabel(b.period)}</div></div></div>`;
+    }).join(''):'<div class="note">No benefits yet.</div>'}
+    <div style="height:12px"></div><button class="btn" data-act="scan" data-c="${c.id}">✨ Scan / update benefits from web</button>
+    <div style="height:9px"></div><div class="btn-row"><button class="btn sec" data-act="add-benefit" data-c="${c.id}">+ Benefit</button><button class="btn sec" data-act="edit-card" data-c="${c.id}">Edit card</button></div>
+    <div style="height:9px"></div><button class="btn sec" data-act="fees" data-c="${c.id}">Annual fee history</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Close</button>`);
+}
+
+/* =================== TEMPLATES =================== */
+function mkB(name,opts){ return Object.assign({id:uid(),name,valueType:'money',value:0,allowedQuantity:1,estimatedDollarValue:0,
+  period:{mode:'calendar',unit:'month',intervalMonths:12,start:'',end:'',effectiveStart:'',effectiveEnd:''},
+  merchant:'',enrollRequired:false,enrolled:false,portalRequired:false,minSpend:0,conditional:false,unlocked:false,description:'',notes:'',sourceUrl:'',verifiedDate:'2026-06-07',events:[],history:[]}, opts); }
+function P(mode,extra){ return Object.assign({mode,unit:'month',intervalMonths:12,start:'',end:'',effectiveStart:'',effectiveEnd:''}, extra); }
+
+const SRC='https://thepointsguy.com/credit-cards/chase-sapphire-reserve-for-business-statement-credits/';
+const TEMPLATES={
+  'Chase Sapphire Reserve for Business':{ color:'#0ea5e9', issuer:'Chase', statedFee:795, benefits:[
+    mkB('Travel credit',{value:300, period:P('anniversary',{intervalMonths:12}), description:'Up to $300 in statement credits each cardmember year, applied automatically to travel purchases made through Chase Travel.', notes:'Any Chase travel purchase, incremental.', sourceUrl:SRC}),
+    mkB('The Edit hotel credit',{value:250, period:P('calendar',{unit:'half'}), portalRequired:true, enrollRequired:true, description:'Up to $250 twice a year ($500/yr) on prepaid hotel stays of 2+ nights booked through The Edit by Chase Travel.', notes:'$250 per half-year. 2-night min stay, book via The Edit.', sourceUrl:SRC}),
+    mkB('ZipRecruiter credit',{value:200, period:P('calendar',{unit:'half',effectiveEnd:'2027-12-31'}), portalRequired:true, description:'Up to $200 in statement credits twice a year on ZipRecruiter purchases (through 2027).', sourceUrl:SRC}),
+    mkB('Google Workspace credit',{value:200, period:P('calendar',{unit:'year',effectiveEnd:'2027-12-31'}), portalRequired:true, description:'Up to $200 in annual statement credits on Google Workspace subscription purchases (through 2027).', sourceUrl:SRC}),
+    mkB('Curated gift card credit',{value:50, period:P('calendar',{unit:'half',effectiveEnd:'2028-10-31'}), portalRequired:true, description:'Up to $50 twice a year toward gift cards bought at reservebusiness.giftcards.com.', notes:'reservebusiness.giftcards.com', sourceUrl:SRC}),
+    mkB('Chase Travel hotels credit',{value:250, period:P('calendar',{unit:'year',effectiveEnd:'2026-12-31'}), portalRequired:true, description:'Up to $250 on prepaid hotel bookings via Chase Travel at IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific (through 2026).', notes:'Prepaid IHG/Montage/Pendry/Omni/Virgin/Minor/Pan Pacific.', sourceUrl:SRC}),
+    mkB('Lyft credit',{value:10, period:P('calendar',{unit:'month',effectiveEnd:'2027-09-30'}), portalRequired:true, description:'$10 in monthly Lyft credit after linking your card to your Lyft account (through Sep 2027).', notes:'$10/month, linked Lyft account.', sourceUrl:SRC}),
+    mkB('DoorDash promos',{value:25, period:P('calendar',{unit:'month',effectiveEnd:'2027-12-31'}), portalRequired:true, enrollRequired:true, description:'Monthly DoorDash promo credits (a $10 restaurant + two $5 non-restaurant) — use each month or lose it (through 2027).', notes:'$10+$10+$5 monthly, use-it-or-lose-it.', sourceUrl:SRC}),
+    mkB('DashPass membership',{value:120, period:P('calendar',{unit:'year',effectiveEnd:'2027-12-31'}), enrollRequired:true, description:'Complimentary DoorDash DashPass membership (~$120/yr value) — activate by the deadline (through 2027).', sourceUrl:SRC}),
+    mkB('Global Entry / TSA / NEXUS',{value:120, period:P('anniversary',{intervalMonths:48}), description:'Statement credit up to $120 reimbursing a Global Entry, TSA PreCheck or NEXUS application fee, once every 4 years.', notes:'Application fee reimbursement every 4 years.', sourceUrl:SRC}),
+    mkB('Airport lounge access',{value:0, period:P('calendar',{unit:'year'}), description:'Unlimited Priority Pass Select lounges plus Chase Sapphire Lounge by The Club. At JFK: Chase Sapphire Lounge (Terminal 1) and Priority Pass lounges. At LGA: Chase Sapphire Lounge (Terminal B) and Priority Pass lounges.', notes:'Lounge access (no $ value tracked).', sourceUrl:SRC}),
+    mkB('Shops at Chase credit',{value:500, period:P('calendar',{unit:'year'}), conditional:true, minSpend:120000, portalRequired:true, description:'Up to $500 in Shops at Chase credit, unlocked after you spend $120,000 on the card in a year.', notes:'Unlocked after $120k annual spend.', sourceUrl:SRC}),
+    mkB('Southwest Airlines credit',{value:500, period:P('calendar',{unit:'year'}), conditional:true, minSpend:120000, description:'Up to $500 in Southwest Airlines credit, unlocked after you spend $120,000 on the card in a year.', notes:'Unlocked after $120k annual spend.', sourceUrl:SRC}),
+  ]},
+  'Blank card':{ color:'#6366f1', issuer:'', statedFee:0, benefits:[] },
+};
+
+/* =================== AI SCAN / IMPORT (NVIDIA，经 Cloudflare Worker) =================== */
+const GEMINI_MODEL='gemini-2.5-flash';
+const DEFAULT_KEY='nvidia-via-worker'; // AI 走 Cloudflare Worker → NVIDIA，网页里没有任何钥匙
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+// Single Gemini caller with retry/backoff on transient overload (503/500/429). Returns concatenated text.
+const MODEL_CHAIN=[GEMINI_MODEL,'gemini-2.5-flash-lite']; // primary, then lighter fallback if overloaded
+// All keys to try, in order: user-added keys first, then the built-in demo key as fallback.
+function getKeys(){ const list=(state.settings.apiKeys||[]).map(k=>(k||'').trim()).filter(Boolean); return [...new Set([...list, DEFAULT_KEY])]; }
+function keysModal(){
+  const keys=(state.settings.apiKeys||[]).filter(Boolean);
+  const mask=k=> k.length>12? k.slice(0,6)+'…'+k.slice(-4) : k;
+  sheet(`<h2>Gemini API keys</h2><div class="h-sub">Add your own key(s). If one is rate-limited or fails, the app automatically falls back to the next, then a built-in demo key.</div>
+    ${keys.length? keys.map((k,i)=>`<div class="ev"><div style="font-family:monospace;font-size:12px;flex:1">${esc(mask(k))}</div><button class="btn sm danger" data-act="del-key" data-k="${i}">Remove</button></div>`).join('') : '<div class="note">No personal keys yet — the built-in demo key is used.</div>'}
+    <div class="ev"><div style="color:var(--muted);flex:1">Built-in demo key</div><span class="pill" style="background:#27344966;color:#94a3b8">fallback</span></div>
+    <div style="height:14px"></div><button class="btn" data-act="add-key">+ Add a key</button>
+    <div class="note">Free key at aistudio.google.com → Get API key. Keys stay on this device only.</div>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Close</button>`);
+}
+// 原来直接调 Gemini；现在把同样的请求转成 NVIDIA 聊天，经 Worker 发出，返回 Gemini 形状的结果，后面的代码不用改。
+// 注意：NVIDIA 模型不能上网搜索，“按卡名自动建卡”用的是模型已有的知识，可能不是最新的。
+const AI_PROXY=(window.AI_URL||'https://chess-ai.pp-tracker-demo.workers.dev')+'/app';
+async function geminiRaw(body){
+  const txt=x=>((x&&x.parts)||[]).map(p=>p.text||'').join('\n');
+  const sys=txt(body.systemInstruction)+(body.tools?'\nYou cannot browse; use your own knowledge and say if it may be outdated.':'');
+  const q=(body.contents||[]).map(txt).join('\n\n');
+  let last='';
+  for(let i=0;i<2;i++){
+    if(i) await sleep(800);
+    let r; try{ r=await fetch(AI_PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({app:'cardperks',task:'raw',sys,q})}); }catch(e){ last='network'; continue; }
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&d.a) return {candidates:[{content:{parts:[{text:d.a}]}}]};
+    if(r.status===429) throw new Error('Too many AI requests — wait a few minutes and try again.');
+    if(r.status===403) throw new Error('AI only works on the official site (00timmer.github.io).');
+    last=String(r.status);
+  }
+  throw new Error('AI is busy right now ('+last+'). Please try again in a moment.');
+}
+function gemText(j){ const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[]; return parts.map(p=>p.text||'').join(''); }
+async function geminiFetch(body){ return gemText(await geminiRaw(body)); }
+
+function cycleToPeriod(cy,effEnd){ const e={effectiveEnd:effEnd||''};
+  const c=String(cy||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(/(month)/.test(c)) return P('calendar',Object.assign({unit:'month'},e));
+  if(/(quarter)/.test(c)) return P('calendar',Object.assign({unit:'quarter'},e));
+  if(/(semiannual|semiannually|biannual|halfyear|6month)/.test(c)) return P('calendar',Object.assign({unit:'half'},e));
+  if(/(every4year|4year|fouryear|every48)/.test(c)) return P('anniversary',Object.assign({intervalMonths:48},e));
+  if(/(anniversary|cardmember|membership)/.test(c)) return P('anniversary',Object.assign({intervalMonths:12},e));
+  if(/(onetime|onceonly|once)/.test(c)) return effEnd? P('onetime',Object.assign({end:effEnd},e)) : P('calendar',Object.assign({unit:'year'},e));
+  if(/(annual|yearly|year|annualcalendar)/.test(c)) return P('calendar',Object.assign({unit:'year'},e));
+  // unknown/custom: use the effective-end window if given, else default to calendar year (never null)
+  return effEnd? P('onetime',Object.assign({end:effEnd},e)) : P('calendar',Object.assign({unit:'year'},e));
+}
+function benefitCycle(b){ const p=b.period;
+  if(p.mode==='calendar') return ({month:'monthly',quarter:'quarterly',half:'semiannual',year:'annual_calendar'})[p.unit];
+  if(p.mode==='anniversary') return p.intervalMonths>=48?'every4years':'annual_anniversary';
+  if(p.mode==='onetime') return 'onetime'; return 'custom'; }
+
+async function fetchPage(url){
+  try{ const cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
+    if(cap){ const r=await cap.get({url}); return typeof r.data==='string'?r.data:JSON.stringify(r.data); } }catch(e){}
+  const r=await fetch(url); return await r.text();
+}
+function stripHtml(s){ return s.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/gi,' ').replace(/\s+/g,' ').trim().slice(0,18000); }
+
+async function aiExtract(text){
+  const key=state.settings.apiKey||DEFAULT_KEY; if(!key) throw new Error('No API key. Add one in More → AI scan.');
+  const sys='You extract credit-card statement credits and certificate benefits from page text. Return ONLY JSON: {"benefits":[{"name":string,"valueType":"money"|"count","value":number,"allowedQuantity":number,"cycle":"monthly"|"quarterly"|"semiannual"|"annual_calendar"|"annual_anniversary"|"every4years"|"onetime"|"custom","effectiveEnd":"YYYY-MM-DD"|null,"enrollRequired":boolean,"portalRequired":boolean,"conditional":boolean,"minSpend":number,"description":string,"notes":string}]}. Rules: value = the PER-PERIOD dollar amount ("$10 per month" => value 10, cycle monthly — NOT 120). For count/certificate benefits set valueType=count, allowedQuantity, and value = estimated $ of EACH unit. Pick the most specific cycle. effectiveEnd only if it clearly expires on a date, else null. Set conditional=true ONLY when a benefit unlocks after meeting an annual spending threshold. Be accurate and conservative. OMIT: rewards/category spending multipliers; AND all insurance, protections and coverages (travel/trip/baggage/rental-car insurance, purchase protection, extended warranty, cell-phone protection, medical/emergency) — this app tracks only statement credits & certificates the cardholder actively redeems. For EACH benefit also include "description": ONE concise sentence explaining what it is and how to use it. Airport lounge access: INCLUDE it as a benefit (value 0 if unlimited) whose description lists ONLY the lounges accessible at JFK and LaGuardia (LGA) — do NOT mention other airports.';
+  const body={ systemInstruction:{parts:[{text:sys}]}, contents:[{parts:[{text:'Extract the benefits from this page text:\n\n'+text}]}],
+    generationConfig:{responseMimeType:'application/json',temperature:0,maxOutputTokens:8192,thinkingConfig:{thinkingBudget:0}} };
+  return parseLooseJSON(await geminiFetch(body)).benefits||[];
+}
+
+function scanModal(cardId){ const c=state.cards.find(x=>x.id===cardId); modalCtx={cardId};
+  sheet(`<h2>Scan / update benefits</h2><div class="h-sub">${esc(c.nickname||c.name)} — AI extracts benefits and shows what's new or changed.</div>
+    ${!(state.settings.apiKey||DEFAULT_KEY)?'<div class="banner">⚠️ AI is not available.</div>':''}
+    <label>Benefits page URL</label><input id="sc-url" value="${esc(c.benefitsUrl||'')}" placeholder="https://...">
+    <div class="note">Phone app fetches the URL directly. In a browser the issuer site usually blocks cross-site fetch (CORS) — if it fails, paste the page text below.</div>
+    <label>Or paste page text</label><textarea id="sc-text" placeholder="Select the benefits section on the page, copy, paste here..."></textarea>
+    <div style="height:12px"></div><button class="btn" data-act="ai-extract" data-c="${cardId}">✨ Extract benefits</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Cancel</button>`);
+}
+async function runExtract(cardId){ const c=state.cards.find(x=>x.id===cardId);
+  let text=val('sc-text'); const url=val('sc-url'); if(url){ c.benefitsUrl=url; save(); }
+  const btn=document.querySelector('[data-act="ai-extract"]');
+  try{
+    if(!text && url){ btn.textContent='Fetching page…'; text=stripHtml(await fetchPage(url)); }
+    if(!text){ alert('Enter a URL or paste page text.'); return; }
+    btn.textContent='Extracting with AI…'; btn.disabled=true;
+    const raw=await aiExtract(text); reviewModal(cardId, raw);
+  }catch(e){ alert('Scan failed: '+(e.message||e)+'\n\nTip: in a browser, paste the page text instead of using the URL (CORS blocks direct fetch).'); scanModal(cardId); }
+}
+
+function reviewModal(cardId, raw){ const c=state.cards.find(x=>x.id===cardId);
+  const existing=new Map((c.benefits||[]).map(b=>[b.name.toLowerCase(),b]));
+  modalCtx={cardId, cand: raw.map((r,i)=>{ const ex=existing.get((r.name||'').toLowerCase());
+    const exVal=ex?(ex.valueType==='count'?ex.estimatedDollarValue:ex.value):null;
+    const status=!ex?'new':(Number(exVal)!==Number(r.value)||benefitCycle(ex)!==r.cycle)?'changed':'same';
+    return {i,r,status,sel:status!=='same'}; })};
+  drawReview();
+}
+function drawReview(){ const {cardId,cand}=modalCtx; const badge={new:'#22c55e',changed:'#f59e0b',same:'#64748b'};
+  sheet(`<h2>Review (${cand.filter(x=>x.sel).length} selected)</h2><div class="h-sub">Tap to toggle. Green=new, Amber=changed, Grey=same. Usage history is kept on updates.</div>
+    ${cand.length?cand.map(x=>`<div class="ev"><div style="flex:1" data-act="rev-toggle" data-k="${x.i}">
+      <b>${x.sel?'☑':'☐'} ${esc(x.r.name)}</b> <span class="pill" style="background:${badge[x.status]}22;color:${badge[x.status]}">${x.status}</span><br>
+      <span style="color:var(--muted);font-size:11px">${x.r.valueType==='count'?(x.r.allowedQuantity||1)+'× @ $'+(x.r.value||0):'$'+(x.r.value||0)} · ${x.r.cycle}${x.r.effectiveEnd?' · ends '+x.r.effectiveEnd:''}${x.r.enrollRequired?' · enroll':''}${x.r.portalRequired?' · portal':''}${x.r.conditional?' · conditional':''}</span>
+    </div></div>`).join(''):'<div class="empty">No benefits found in the text.</div>'}
+    <div style="height:12px"></div><button class="btn" data-act="rev-apply" data-c="${cardId}">Add / update selected</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="scan" data-c="${cardId}">Back</button>`);
+}
+function applyReview(cardId){ const {cand}=modalCtx; const c=state.cards.find(x=>x.id===cardId); let added=0,updated=0;
+  cand.filter(x=>x.sel).forEach(x=>{ const r=x.r;
+    const fields={ name:r.name, valueType:r.valueType||'money',
+      value:r.valueType==='count'?0:(r.value||0), estimatedDollarValue:r.valueType==='count'?(r.value||0):0, allowedQuantity:r.allowedQuantity||1,
+      period:cycleToPeriod(r.cycle,r.effectiveEnd), enrollRequired:!!r.enrollRequired, portalRequired:!!r.portalRequired,
+      conditional:!!r.conditional, minSpend:r.minSpend||0, description:r.description||'', notes:r.notes||'', sourceUrl:c.benefitsUrl||'', verifiedDate:ymd(todayD()) };
+    if(x.status==='new'){ const b=mkB(r.name,fields); b.currentPeriodKey=currentPeriod(b,c,todayD()).key; (c.benefits=c.benefits||[]).push(b); added++; }
+    else { const ex=c.benefits.find(b=>b.name.toLowerCase()===r.name.toLowerCase()); if(ex){ Object.assign(ex,fields); ex.currentPeriodKey=currentPeriod(ex,c,todayD()).key; updated++; } }
+  });
+  save(); closeModal(); render(); alert('Added '+added+' new · updated '+updated+' benefit(s).');
+}
+
+/* =================== ADD CARD BY NAME (grounded web search) =================== */
+function parseLooseJSON(t){
+  if(!t) throw new Error('Empty AI response.');
+  let s=t.replace(/```json/gi,'').replace(/```/g,'').trim();
+  const a=s.indexOf('{'); if(a>0) s=s.slice(a);
+  const b=s.lastIndexOf('}'); const core=b>0?s.slice(0,b+1):s;
+  for(const cand of [core, core.replace(/[\x00-\x1F]+/g,' ')]){ try{ return JSON.parse(cand); }catch(e){} }
+  // repair truncated JSON: cut to last complete object, then close array/root
+  const nc=s.replace(/[\x00-\x1F]+/g,' '); const last=nc.lastIndexOf('}');
+  if(last>0){ const cut=nc.slice(0,last+1).replace(/,\s*$/,'');
+    for(const tail of [']}','}}',']}}','}',']']){ try{ return JSON.parse(cut+tail); }catch(e){} } }
+  throw new Error('Could not parse AI response.');
+}
+
+async function aiBuildCard(name){
+  const key=state.settings.apiKey||DEFAULT_KEY; if(!key) throw new Error('No API key. Add one in More → AI scan.');
+  const prompt='Search the web for the CURRENT benefits of this US credit card: "'+name+'". Return ONLY valid JSON (no markdown fences): {"name":official card name,"issuer":string,"annualFee":number,"benefitsUrl":official benefits page URL or "","benefits":[{"name":string,"valueType":"money"|"count","value":number,"allowedQuantity":number,"cycle":"monthly"|"quarterly"|"semiannual"|"annual_calendar"|"annual_anniversary"|"every4years"|"onetime"|"custom","effectiveEnd":"YYYY-MM-DD"|null,"enrollRequired":boolean,"portalRequired":boolean,"conditional":boolean,"minSpend":number,"description":string,"notes":string}]}. Rules: value=PER-PERIOD dollar amount ("$10/month"=>10 monthly, NOT 120). count/certificate => valueType=count, allowedQuantity, value=$ of EACH unit. Travel/airline credits that reset on the cardmember year => annual_anniversary; calendar-reset => annual_calendar. Include ONLY recurring statement credits & certificates the cardholder actively redeems. Set conditional=true ONLY when a benefit unlocks after meeting an annual spending threshold. OMIT: points/category spending multipliers; AND all insurance, protections and coverages (travel/trip/baggage/rental-car insurance, purchase protection, extended warranty, cell-phone protection, medical/emergency). For EACH benefit also include "description": ONE concise sentence (~20-25 words) explaining what it is and how to use it. Airport lounge access: INCLUDE it as a benefit (valueType money, value 0 if unlimited) whose description lists ONLY the specific lounges the cardholder can access at JFK and LaGuardia (LGA) airports — do NOT mention any other airports. Be accurate and current.';
+  const body={tools:[{google_search:{}}],contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0,maxOutputTokens:8192,thinkingConfig:{thinkingBudget:0}}};
+  return parseLooseJSON(await geminiFetch(body));
+}
+
+/* ---- keyword search → pick from list → build selected ---- */
+function cardFromBuild(data,openDate){
+  const c={id:uid(),name:data.name||'',nickname:'',issuer:data.issuer||'',color:COLORS[state.cards.length%COLORS.length],
+    openDate:openDate||'',renewalDate:'',last4:'',statedFee:data.annualFee||0,status:'active',benefitsUrl:data.benefitsUrl||'',feeEvents:[],benefits:[]};
+  (data.benefits||[]).forEach(r=>{ const b=mkB(r.name,{ valueType:r.valueType||'money', value:r.valueType==='count'?0:(r.value||0),
+    estimatedDollarValue:r.valueType==='count'?(r.value||0):0, allowedQuantity:r.allowedQuantity||1, period:cycleToPeriod(r.cycle,r.effectiveEnd),
+    enrollRequired:!!r.enrollRequired, portalRequired:!!r.portalRequired, conditional:!!r.conditional, minSpend:r.minSpend||0,
+    description:r.description||'', notes:r.notes||'', sourceUrl:data.benefitsUrl||'', verifiedDate:ymd(todayD()) });
+    b.currentPeriodKey=currentPeriod(b,c,todayD()).key; c.benefits.push(b); });
+  return c;
+}
+async function aiListCards(q){
+  const key=state.settings.apiKey||DEFAULT_KEY; if(!key) throw new Error('No API key.');
+  const prompt='List current US credit cards matching the keyword "'+q+'" that have an annual fee and/or statement credits. Return ONLY JSON: {"cards":[{"name":official card name,"issuer":string,"annualFee":number}]}. Most popular/relevant first, max 18.';
+  const body={tools:[{google_search:{}}],contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0,maxOutputTokens:8192,thinkingConfig:{thinkingBudget:0}}};
+  return parseLooseJSON(await geminiFetch(body)).cards||[];
+}
+function searchCardsModal(){ modalCtx={};
+  sheet(`<h2>Add your cards</h2><div class="h-sub">Type an issuer or card keyword — AI lists matching cards and you pick the ones you have.</div>
+    <label>Search</label><input id="cs-q" placeholder="e.g. American Express, Chase, Capital One">
+    <div class="note">AI lists cards from what it knows (it can&#39;t browse, so details may be out of date). Tick the cards you hold and the app builds each with its benefits, then verify on the issuer&#39;s page.</div>
+    <div style="height:12px"></div><button class="btn" data-act="card-search">🔎 Search cards</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Cancel</button>`);
+}
+async function runCardSearch(){ const q=val('cs-q'); if(!q){ alert('Enter a keyword'); return; }
+  const btn=document.querySelector('[data-act="card-search"]'); if(btn){ btn.textContent='🔎 Searching…'; btn.disabled=true; }
+  try{ const cards=await aiListCards(q); cardListModal(cards,q); }
+  catch(e){ alert('Search failed: '+(e.message||e)); searchCardsModal(); }
+}
+function cardListModal(cards,q){ modalCtx={cards:cards.map((c,i)=>({i,c,sel:false})), q}; drawCardList(); }
+function drawCardList(){ const {cards,q}=modalCtx; const n=cards.filter(c=>c.sel).length;
+  sheet(`<h2>Select your cards</h2><div class="h-sub">${cards.length} matches for "${esc(q)}" · ${n} selected</div>
+    ${cards.length?cards.map(x=>`<div class="ev"><div style="flex:1" data-act="cl-toggle" data-k="${x.i}">
+      <b>${x.sel?'☑':'☐'} ${esc(x.c.name)}</b><br><span style="color:var(--muted);font-size:11px">${esc(x.c.issuer||'')}${x.c.annualFee!=null?' · $'+x.c.annualFee+'/yr':''}</span></div></div>`).join(''):'<div class="empty">No matches — try another keyword.</div>'}
+    <div style="height:12px"></div><button class="btn" data-act="cl-build">Build selected (${n})</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="add-by-name">Back to search</button>`);
+}
+async function buildSelectedCards(){ const sel=modalCtx.cards.filter(c=>c.sel); if(!sel.length){ alert('Select at least one card'); return; }
+  let done=0, made=0; const total=sel.length;
+  for(const x of sel){
+    sheet(`<h2>Building cards…</h2><div class="h-sub">${done+1} of ${total}: ${esc(x.c.name)}</div><div class="empty"><div class="ico">🔎</div>Searching benefits with AI…</div>`);
+    let data=null;
+    for(let attempt=0; attempt<2 && !data; attempt++){ try{ data=await aiBuildCard(x.c.name); }catch(e){ if(attempt) console.warn(e); } }
+    if(data){ const c=cardFromBuild(data, ''); if(x.c.annualFee!=null && !c.statedFee) c.statedFee=x.c.annualFee; state.cards.push(c); made++; save(); }
+    done++;
+  }
+  closeModal(); render();
+  alert('Added '+made+' of '+total+' card(s).\n\nTip: open each card → Edit → set its Open date so card-anniversary credits reset correctly.');
+}
+
+/* =================== EVENT DELEGATION (single click handler) =================== */
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-act],[data-nav]'); if(!t) return;
+  const a=t.dataset.act, k=t.dataset.k, cid=t.dataset.c, bid=t.dataset.b, eid=t.dataset.e, fid=t.dataset.f, nv=t.dataset.nav;
+  if(nv){ switchNav(nv); return; }
+  switch(a){
+    case 'backdrop': if(e.target.classList.contains('modal')||t.classList.contains('btn')) closeModal(); return;
+    case 'filter': filter=k; render(); return;
+    case 'dash-toggle': expandedCard = (expandedCard===cid? null : cid); render(); return;
+    case 'benefit-detail': benefitDetailModal(cid,bid); return;
+    case 'open-detail-search': openExternal(modalCtx.searchUrl); return;
+    case 'add-card': cardModal(null); return;
+    case 'templates': templatesModal(); return;
+    case 'use-template': useTemplate(k); return;
+    case 'edit-card': cardModal(state.cards.find(c=>c.id===cid)); return;
+    case 'card-detail': cardDetailModal(cid); return;
+    case 'pick-color': modalCtx.color=k; document.querySelectorAll('.cdot').forEach(d=>d.classList.toggle('sel',d.dataset.k===k)); return;
+    case 'save-card': saveCard(); return;
+    case 'archive-card': { const c=state.cards.find(x=>x.id===cid); c.status=c.status==='archived'?'active':'archived'; save(); closeModal(); render(); return; }
+    case 'del-card': if(confirm('Permanently delete this card and all its history?')){ state.cards=state.cards.filter(c=>c.id!==cid); save(); closeModal(); render(); } return;
+    case 'add-benefit': benefitModal(cid,null); return;
+    case 'benefit': { const c=state.cards.find(x=>x.id===cid); benefitMenu(cid,bid); return; }
+    case 'edit-benefit': { const c=state.cards.find(x=>x.id===cid); benefitModal(cid,c.benefits.find(x=>x.id===bid)); return; }
+    case 'vtype': pullBenefitForm(); modalCtx.b.valueType=k; drawBenefitModal(); return;
+    case 'pmode': return; // handled on change
+    case 'flag': { const b=modalCtx.b; pullBenefitForm(); b[k]=!b[k]; if(k==='conditional'&&!b.conditional)b.unlocked=false; drawBenefitModal(); return; }
+    case 'save-benefit': saveBenefit(); return;
+    case 'del-benefit': { const {cardId,b}=modalCtx; const c=state.cards.find(x=>x.id===cardId); if(confirm('Delete this benefit?')){ c.benefits=c.benefits.filter(x=>x.id!==b.id); save(); closeModal(); render(); } return; }
+    case 'usage': usageModal(cid,bid); return;
+    case 'ustatus': modalCtx.uStatus=k; document.querySelectorAll('[data-act="ustatus"]').forEach(x=>x.classList.toggle('on',x.dataset.k===k)); return;
+    case 'save-usage': saveUsage(); return;
+    case 'usage-history': historyModal(modalCtx.cardId,modalCtx.benefitId); return;
+    case 'ev-credit': { const b=state.cards.find(c=>c.id===cid).benefits.find(x=>x.id===bid); const ev=b.events.find(x=>x.id===eid); ev.status='credited'; save(); historyModal(cid,bid); render(); return; }
+    case 'ev-reverse': { const b=state.cards.find(c=>c.id===cid).benefits.find(x=>x.id===bid); const ev=b.events.find(x=>x.id===eid);
+      b.events.push({id:uid(),date:ymd(todayD()),amount:-(ev.amount||0),qty:-(ev.qty||0),status:'credited',reversalOf:ev.id,note:'reversal',periodKey:ev.periodKey}); save(); historyModal(cid,bid); render(); return; }
+    case 'ev-del': { const b=state.cards.find(c=>c.id===cid).benefits.find(x=>x.id===bid); b.events=b.events.filter(x=>x.id!==eid); save(); historyModal(cid,bid); render(); return; }
+    case 'fees': feesModal(cid); return;
+    case 'save-fee': saveFee(cid); return;
+    case 'fee-del': { const c=state.cards.find(x=>x.id===cid); c.feeEvents=c.feeEvents.filter(x=>x.id!==fid); save(); feesModal(cid); render(); return; }
+    case 'export': exportJSON(); return;
+    case 'import': document.getElementById('importFile').click(); return;
+    case 'set-expiring': { const v=prompt('Show "expiring soon" within how many days?', state.settings.expiringDays); if(v){ state.settings.expiringDays=parseInt(v)||14; save(); render(); } return; }
+    case 'keys': keysModal(); return;
+    case 'add-key': { const v=prompt('Paste a Google Gemini API key (stored on this device only):',''); if(v&&v.trim()){ state.settings.apiKeys=(state.settings.apiKeys||[]); state.settings.apiKeys.push(v.trim()); save(); keysModal(); } return; }
+    case 'del-key': { state.settings.apiKeys=(state.settings.apiKeys||[]).filter((_,idx)=>idx!==+k); save(); keysModal(); return; }
+    case 'scan': scanModal(cid); return;
+    case 'ai-extract': runExtract(cid); return;
+    case 'rev-toggle': { const x=modalCtx.cand.find(y=>y.i===+k); if(x) x.sel=!x.sel; drawReview(); return; }
+    case 'rev-apply': applyReview(cid); return;
+    case 'add-by-name': searchCardsModal(); return;
+    case 'card-search': runCardSearch(); return;
+    case 'cl-toggle': { const x=modalCtx.cards.find(y=>y.i===+k); if(x) x.sel=!x.sel; drawCardList(); return; }
+    case 'cl-build': buildSelectedCards(); return;
+  }
+});
+document.addEventListener('change', e=>{
+  if(e.target.id==='b-mode'){ const b=modalCtx.b; pullBenefitForm(); const v=e.target.value;
+    if(v.startsWith('cal-')){ b.period.mode='calendar'; b.period.unit=v.slice(4); }
+    else if(v.startsWith('anniv-')){ b.period.mode='anniversary'; b.period.intervalMonths=parseInt(v.slice(6)); }
+    else { b.period.mode=v; }
+    drawBenefitModal();
+  }
+});
+
+function benefitMenu(cardId,benefitId){
+  const c=state.cards.find(x=>x.id===cardId), b=c.benefits.find(x=>x.id===benefitId); const v=benefitView(b,c,todayD());
+  sheet(`<h2>${esc(b.name)}</h2><div class="h-sub">${esc(c.nickname||c.name)} · ${STATUS_META[v.status].label} · ${money(v.dRemaining)} of ${money(v.dPer)} left
+    ${v.p.active&&v.dl>=0?` · ${v.dl} days left in period`:''}</div>
+    ${b.description?`<div style="font-size:13px;line-height:1.55;margin:6px 0">${esc(b.description)}</div>`:''}
+    ${b.notes?`<div class="note">${esc(b.notes)}</div>`:''}
+    ${b.conditional&&!b.unlocked?`<div class="banner">🔒 Locked — unlock after meeting the requirement.</div>`:''}
+    <div style="height:8px"></div>
+    ${v.status!=='locked'?`<button class="btn" data-act="usage" data-c="${cardId}" data-b="${benefitId}">Log usage</button><div style="height:9px"></div>`:''}
+    ${b.conditional?`<button class="btn ${b.unlocked?'sec':''}" data-act="toggle-unlock" data-c="${cardId}" data-b="${benefitId}">${b.unlocked?'Mark locked again':'Mark unlocked'}</button><div style="height:9px"></div>`:''}
+    ${b.enrollRequired?`<button class="btn sec" data-act="toggle-enroll" data-c="${cardId}" data-b="${benefitId}">${b.enrolled?'Enrolled ✓':'Mark enrolled'}</button><div style="height:9px"></div>`:''}
+    <button class="btn sec" data-act="usage-history-d" data-c="${cardId}" data-b="${benefitId}">History (${(b.events||[]).length})</button><div style="height:9px"></div>
+    <button class="btn sec" data-act="edit-benefit" data-c="${cardId}" data-b="${benefitId}">Edit benefit</button>
+    <div style="height:9px"></div><button class="btn sec" data-act="benefit-detail" data-c="${cardId}" data-b="${benefitId}">Benefit details (AI) ↗</button>
+    <div style="height:8px"></div><button class="btn sec" data-act="backdrop">Close</button>`);
+}
+// extra actions for benefit menu
+document.addEventListener('click', e=>{ const t=e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act,cid=t.dataset.c,bid=t.dataset.b;
+  if(a==='toggle-unlock'){ const b=state.cards.find(c=>c.id===cid).benefits.find(x=>x.id===bid); b.unlocked=!b.unlocked; b.unlockDate=b.unlocked?ymd(todayD()):''; save(); benefitMenu(cid,bid); render(); }
+  if(a==='toggle-enroll'){ const b=state.cards.find(c=>c.id===cid).benefits.find(x=>x.id===bid); b.enrolled=!b.enrolled; b.enrolledDate=b.enrolled?ymd(todayD()):''; save(); benefitMenu(cid,bid); render(); }
+  if(a==='usage-history-d'){ historyModal(cid,bid); }
+});
+
+/* =================== SAVE ACTIONS =================== */
+function saveCard(){ const c=modalCtx; const name=val('f-name'); if(!name){ alert('Enter a card name'); return; }
+  c.name=name; c.openDate=val('f-open'); c.renewalDate=val('f-renew');
+  const ex=state.cards.find(x=>x.id===c.id); if(ex) Object.assign(ex,c); else state.cards.push(c);
+  save(); closeModal(); render();
+}
+function saveBenefit(){ pullBenefitForm(); const {cardId,b}=modalCtx; if(!b.name){ alert('Enter a benefit name'); return; }
+  const c=state.cards.find(x=>x.id===cardId); const ex=(c.benefits||[]).find(x=>x.id===b.id);
+  b.currentPeriodKey=currentPeriod(b,c,todayD()).key;
+  if(ex) Object.assign(ex,b); else { c.benefits=c.benefits||[]; c.benefits.push(b); }
+  save(); closeModal(); render();
+}
+function saveUsage(){ const {cardId,benefitId,uStatus}=modalCtx; const c=state.cards.find(x=>x.id===cardId), b=c.benefits.find(x=>x.id===benefitId);
+  const amt=numv('u-amt'); const date=val('u-date')||ymd(todayD()); if(!amt){ alert('Enter an amount'); return; }
+  const key=currentPeriod(b,c,parseD(date)||todayD()).key;
+  const ev={id:uid(),date,status:uStatus,note:val('u-note'),periodKey:key};
+  if(b.valueType==='count') ev.qty=amt; else ev.amount=amt;
+  b.events=b.events||[]; b.events.push(ev); save(); closeModal(); render();
+}
+function saveFee(cardId){ const c=state.cards.find(x=>x.id===cardId);
+  c.feeEvents=c.feeEvents||[]; c.feeEvents.push({id:uid(),date:val('fe-date'),feeCharged:numv('fe-fee'),retentionCredit:numv('fe-ret'),renewalDecision:val('fe-dec')});
+  save(); feesModal(cardId); render();
+}
+function useTemplate(name){ const t=TEMPLATES[name]; if(!t) return;
+  const c={id:uid(),name:name==='Blank card'?'':name,nickname:'',issuer:t.issuer,color:t.color,openDate:'',renewalDate:'',last4:'',statedFee:t.statedFee,status:'active',feeEvents:[],
+    benefits:JSON.parse(JSON.stringify(t.benefits)).map(b=>{ b.id=uid(); return b; })};
+  // set period keys
+  c.benefits.forEach(b=>b.currentPeriodKey=currentPeriod(b,c,todayD()).key);
+  closeModal();
+  if(name==='Blank card'){ state.cards.push(c); save(); render(); cardModal(c); }
+  else { cardModal(c); modalCtx=c; /* let user set open date etc */ }
+}
+
+/* =================== BACKUP / RESTORE =================== */
+function exportJSON(){ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='cardperks-backup-'+ymd(todayD())+'.json'; a.click(); URL.revokeObjectURL(url); }
+document.getElementById('importFile').addEventListener('change', ev=>{ const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.cards) throw 0;
+    if(confirm('Replace all current data with this backup?')){ state=d; if(!state.settings)state.settings={expiringDays:14}; save(); render(); alert('Restored.'); } }
+    catch(e){ alert('Invalid backup file.'); } }; r.readAsText(f); ev.target.value=''; });
+
+/* =================== NAV / INIT =================== */
+function switchNav(n){ nav=n;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===n));
+  ['dash','next','cards','more'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',v!==n));
+  const titles={dash:['Dashboard','Your card benefits at a glance'],next:['Use Next','Use these before they expire'],cards:['Cards','Tap a card for details'],more:['More','Backup & settings']};
+  document.getElementById('hTitle').textContent=titles[n][0]; document.getElementById('hSub').textContent=titles[n][1];
+  render();
+}
+
+(async function init(){ const saved=await dbGet(); if(saved&&saved.cards){ state=saved; if(!state.settings)state.settings={expiringDays:14}; }
+  if(!state.settings.apiKeys) state.settings.apiKeys=[];
+  // migrate an older single key into the list
+  if(state.settings.apiKey && state.settings.apiKey!==DEFAULT_KEY && !state.settings.apiKeys.includes(state.settings.apiKey)){ state.settings.apiKeys.push(state.settings.apiKey); }
+  delete state.settings.apiKey; save(); render(); })();
+</script>
+</body>
+</html>
